@@ -804,10 +804,11 @@ else
       : fail("no Content-Security-Policy header on the frontend origin");
     if (csp) {
       const must = [
-        // NO single quotes in these regexes: the whole node script is wrapped
-        // in bash single quotes below, so a literal ' here closes that string
-        // and the directive silently matches nothing — a check that cannot
-        // fail. Match the quote the same way the entries below do, with [^;]*.
+        // No single quotes in these three regexes, and none in this comment.
+        // The whole node script is wrapped in bash single quotes, so a literal
+        // single quote anywhere in here would close that string and the
+        // directive would match nothing — a check that cannot fail. Match the
+        // quote with [^;]* as the entries below do.
         ["object-src none",              /object-src[^;]*none/],
         ["frame-ancestors self",         /frame-ancestors[^;]*self/],
         ["base-uri self",                /base-uri[^;]*self/],
