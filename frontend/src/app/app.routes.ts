@@ -338,13 +338,22 @@ export const serverRoutes: ServerRoute[] = [
 
   // ── The other ten locales ──
   // Prerendered where the URL is fully enumerable AND the content does not
-  // change between deploys: ten locales × three pages.
+  // change between deploys: the prefixed locales (af, zu) × four static pages.
   // The localised boards, for the same reason as '' above: same page, same
   // listings, same staleness.
   { path: ':lang', renderMode: RenderMode.Server },
   { path: ':lang/how-it-works', renderMode: RenderMode.Prerender, getPrerenderParams: eachLocale },
   { path: ':lang/pricing', renderMode: RenderMode.Prerender, getPrerenderParams: eachLocale },
   { path: ':lang/advertise', renderMode: RenderMode.Prerender, getPrerenderParams: eachLocale },
+  // ':lang/about' must be here, not only '/about' above. The sitemap
+  // (seo.controller staticUrls) submits /about with a full en+af+zu hreflang
+  // cluster, so it advertises /af/about and /zu/about — and without this route
+  // both fell through to ':lang/**' and answered 404, which the weekly
+  // production audit caught as "sitemap entries not returning 200". It is a
+  // localised static page exactly like the three above, so it prerenders the
+  // same way. (rent-out-a-room is deliberately NOT here — it is English-only
+  // and the sitemap submits it once with no cluster.)
+  { path: ':lang/about', renderMode: RenderMode.Prerender, getPrerenderParams: eachLocale },
   // A route parameter combined with a wildcard cannot be enumerated at build
   // time, so the localised legal pages are server-rendered per request
   // instead. Still fully crawlable — just not baked into the build output.

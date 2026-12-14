@@ -9,12 +9,26 @@
     "rather than becoming a line in an ignore file that outlives the person who",
     "understood it. Both rules are falsified in the gate's self-checks.",
     "",
-    "This list is EMPTY on purpose: every critical and high in the production",
-    "dependency tree was fixed within its existing semver range, so nothing needs",
-    "accepting today. An empty list is the honest state, not an oversight.",
-    "",
     "Build-chain findings do not belong here. They never block, so they need no",
-    "exception; they are printed as advisory on every run."
+    "exception; they are printed as advisory on every run.",
+    "",
+    "── effect / @prisma/config / prisma (GHSA-7589-6fvf-x4pw), added 12 Dec 2026",
+    "A ReDoS in effect's Schema.TemplateLiteral regex, reached through Prisma's",
+    "config tooling: @prisma/client (production) pulls prisma -> @prisma/config ->",
+    "effect, so npm audit --omit=dev counts it as a production high and the gate",
+    "blocks. Accepted, not fixed, because: (1) there is NO in-range fix — the",
+    "newest Prisma 6.x is 6.19.3 and its @prisma/config pins effect 3.21.0; the",
+    "patched effect is 4.x, pulled only by Prisma 7/8, a MAJOR upgrade that needs",
+    "its own schema/client migration and test pass and must not be bundled into a",
+    "CI unblock; (2) the vulnerable code is config-schema parsing invoked by the",
+    "Prisma CLI at generate/migrate time against THIS project's own prisma config,",
+    "never against a runtime request — no attacker-controlled input reaches it.",
+    "Expiry forces the revisit: close it by doing the Prisma 7/8 upgrade, or renew",
+    "with a fresh reason if that upgrade has not landed by then."
   ],
-  "exceptions": []
+  "exceptions": [
+    { "package": "effect", "reason": "ReDoS GHSA-7589-6fvf-x4pw in Prisma CLI config tooling (not runtime-reachable); no in-range fix, patched only in effect 4.x via Prisma 7/8 major — revisit at that upgrade", "expires": "2027-03-15" },
+    { "package": "@prisma/config", "reason": "pulls vulnerable effect (GHSA-7589-6fvf-x4pw) in Prisma CLI config tooling; no in-range fix until Prisma 7/8 major — revisit at that upgrade", "expires": "2027-03-15" },
+    { "package": "prisma", "reason": "Prisma CLI pulls @prisma/config -> effect (GHSA-7589-6fvf-x4pw); config parsing is build/migrate-time, not runtime-reachable; fix needs Prisma 7/8 major — revisit at that upgrade", "expires": "2027-03-15" }
+  ]
 }
