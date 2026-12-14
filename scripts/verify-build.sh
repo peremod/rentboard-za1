@@ -804,9 +804,13 @@ else
       : fail("no Content-Security-Policy header on the frontend origin");
     if (csp) {
       const must = [
-        ["object-src 'none'",            /object-src 'none'/],
-        ["frame-ancestors 'self'",       /frame-ancestors 'self'/],
-        ["base-uri 'self'",              /base-uri 'self'/],
+        // NO single quotes in these regexes: the whole node script is wrapped
+        // in bash single quotes below, so a literal ' here closes that string
+        // and the directive silently matches nothing — a check that cannot
+        // fail. Match the quote the same way the entries below do, with [^;]*.
+        ["object-src none",              /object-src[^;]*none/],
+        ["frame-ancestors self",         /frame-ancestors[^;]*self/],
+        ["base-uri self",                /base-uri[^;]*self/],
         // Payment is a top-level form POST to PayFast; without this in
         // form-action the browser blocks the redirect and nobody can pay.
         ["form-action allows PayFast",   /form-action[^;]*payfast\.co\.za/],
