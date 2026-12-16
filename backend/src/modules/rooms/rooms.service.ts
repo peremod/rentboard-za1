@@ -5,6 +5,7 @@ import { PUBLIC_USER } from '../../common/prisma/account-visibility';
 import { NotificationsService } from '../notifications/notifications.service';
 import { AlertsService } from '../alerts/alerts.service';
 import { ReferralsService } from '../referrals/referrals.service';
+import { IndexNowService } from '../seo/indexnow.service';
 import { RoomFiltersDto } from './dto/room-filters.dto';
 import { CreateRoomDto } from './dto/create-room.dto';
 import { UserRole } from '@prisma/client';
@@ -130,6 +131,7 @@ export class RoomsService {
     private alerts: AlertsService,
     private referrals: ReferralsService,
     private notice: NoticeRouter,
+    private indexNow: IndexNowService,
   ) {}
 
   /** Public notice-board search — only ever returns status = 'active' rooms. */
@@ -723,6 +725,10 @@ export class RoomsService {
     // Publishing is what makes a referred landlord worth referring — a signup
     // alone proves nothing.
     this.referrals.qualify(room.landlordId, 'published_room').catch(() => {});
+
+    // Tell the IndexNow search engines a new room URL exists. Dormant unless
+    // INDEXNOW_KEY is set, and never throws — same fire-and-forget as above.
+    this.indexNow.submitRoom(id).catch(() => {});
 
     return published;
   }

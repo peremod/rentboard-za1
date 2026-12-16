@@ -501,6 +501,33 @@ if (googleVerificationFile) {
   }
 }
 
+/**
+ * IndexNow key file, from an environment variable.
+ *
+ * IndexNow (Bing, Yandex, Seznam, Naver) accepts URL submissions for this host
+ * only when a plain-text file at `/{key}.txt` serves back the exact key. The
+ * API signs its pings with the SAME `INDEXNOW_KEY` (backend IndexNowService),
+ * so the two must match. The key is not a secret — it is published here on
+ * purpose — but it is validated so a mistyped value cannot turn this into an
+ * open text-echo for an arbitrary path.
+ *
+ * Registered before the static middleware for the same reason as the block
+ * above: the catch-all would otherwise answer 404.
+ */
+const indexNowKey = process.env['INDEXNOW_KEY']?.trim();
+if (indexNowKey) {
+  if (/^[a-zA-Z0-9-]{8,128}$/.test(indexNowKey)) {
+    app.get(`/${indexNowKey}.txt`, (_req, res) => {
+      res.type('text/plain').send(indexNowKey);
+    });
+    console.log(`IndexNow key served at /${indexNowKey}.txt`);
+  } else {
+    console.warn(
+      `INDEXNOW_KEY is set but is not 8–128 chars of [a-zA-Z0-9-] — ignoring it.`,
+    );
+  }
+}
+
 app.use(
   express.static(browserDistFolder, {
     maxAge: '1y',
