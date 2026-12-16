@@ -465,6 +465,15 @@ serves that path with the body Google expects, derived from the name. No
 rebuild, no committed file. Used instead of the DNS TXT method because zone
 edits are not currently reaching this domain's authoritative nameservers.
 
+**`INDEXNOW_KEY`** — optional, and must be set on BOTH the API (Render) and the
+frontend (Vercel) to the SAME value. When present the API pings IndexNow (Bing,
+Yandex, Seznam, Naver — never Google) the moment a room is published, and
+`server.ts` serves the proof file at `/{key}.txt`. The key is not a secret; it
+is published at that URL by design. 8–128 characters of `[a-zA-Z0-9-]`; generate
+one with `node -e "console.log(require('crypto').randomUUID().replace(/-/g,''))"`.
+Unset on either side = dormant (no pings, no key file), which is the safe
+default. Google ignores IndexNow entirely — Search Console is the lever there.
+
 
 ### Environment variable
 
