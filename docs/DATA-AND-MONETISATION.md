@@ -40,7 +40,7 @@ Taken from `schema.prisma`, not from memory.
 | Room details, photos, location | `Room` | The listing |
 | WhatsApp number | `LandlordWhatsappConfig` | Notifications |
 | Rating and review history | `LandlordProfile`, `Review` | Reputation |
-| Payment identifiers | `LandlordProfile` | Stripe references only. **No card data is stored** |
+| Payment identifiers | `Payment` | PayFast merchant/provider references only — the `stripe*` columns on `LandlordProfile` were dropped (`20260928161204_drop_stripe_remnants`). **No card data is stored** |
 
 ### Not collected, deliberately
 
@@ -323,10 +323,15 @@ that advertising and referrals can replace.
 
 ### Which provider
 
-Stripe is already scaffolded in the codebase but currently disabled behind
-`BILLING_ENABLED`. Before committing to it, confirm its current South African
-availability and settlement terms — that has changed more than once, and the
-answer determines whether the existing scaffolding is reusable.
+⚠️ **This is the record of a decision already made: PayFast was chosen and built
+end to end (v1.59.0, below).** Stripe was scaffolded when this was written but has
+since been **removed entirely** — `backend/src/modules/stripe/`, the `STRIPE_*`
+env vars, the npm `stripe` dependency (removed Dec 2026), and the `stripe*`
+columns on `LandlordProfile` (dropped in `20260928161204_drop_stripe_remnants`)
+are all gone — because it does not operate in South Africa for *receiving*
+payments. The comparison below is kept as the reasoning that led to PayFast;
+confirm current SA availability and settlement terms before reusing any
+alternative.
 
 South African alternatives, all of which settle to a local bank account and
 support instant EFT (which matters here — many South Africans do not use
@@ -402,9 +407,12 @@ would be kinder and cheaper. That is a pricing decision, not an engineering
 one, and the verification page states the current rule plainly rather than
 letting someone discover it at the second checkout.
 
-`RoomBoost` and the Stripe module still contain the subscription-shaped
-payment-session pattern, and both remain paused: `BILLING_ENABLED` is false and
-`StripeModule` is not registered in `app.module.ts`.
+`RoomBoost`, `RentersPassport` and the Stripe module have since been **removed** —
+the module and its env vars deleted, the npm dependency dropped (Dec 2026), and
+the dead tables/columns dropped in `20260928161204_drop_stripe_remnants`. What a
+landlord actually sees is `TenantProfile.hasPassport` (computed
+`idVerified && incomeVerified`); room boost was never built. Only PayFast one-off
+verification payments remain in the codebase.
 
 ---
 

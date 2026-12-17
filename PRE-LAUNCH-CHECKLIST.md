@@ -91,7 +91,7 @@ Legal counts as much as code here: several of these are compliance-critical, not
 
 | # | Item | Status | Where |
 |---|---|---|---|
-| 5 | **Git squash-merge not enforced** — `CONTRIBUTING.md` documents the policy, but nothing enforces it. This is a GitHub branch-protection setting, not something fixable in files | ⬜ Open — manual GitHub setup | Repo Settings → Branches → `develop`/`main` protection rules |
+| 5 | **Git squash-merge not enforced** — `CONTRIBUTING.md` documents the policy, but nothing enforces it. This is a GitHub branch-protection setting, not something fixable in files | ⬜ Open — manual GitHub setup | Repo Settings → Branches → `develop`/`master` protection rules |
 | 6 | ~~Rebase-before-PR not documented in README~~ | ✅ **Not applicable — already present** | `README.md §7` has documented "rebase-before-PR" in prose and a working `git rebase origin/develop` command example since pass 0.1.0. Re-checked against the actual file rather than assumed. |
 | 7 | **Admin guard not wired at module level** | ✅ **Not applicable yet** | No `AdminModule`/admin endpoints exist in this repo at all — nothing to leave unguarded. Flag this again the moment an admin module is built, not before. |
 | 8 | ~~`ZarCentsPipe` not imported in components~~ | ✅ **Already fixed** | Used consistently in `RoomCard`, `RoomDetail`, `LandlordDashboard`, `TenantDashboard` since pass 0.3.0/0.4.0 — verified by grep, not assumed |
@@ -277,6 +277,13 @@ Legal counts as much as code here: several of these are compliance-critical, not
 | ~~Information Regulator registration number~~ | `Paia` component | ✅ **Done** — registered, number 2026-067370 is on the PAIA page |
 
 ## Stripe — every placeholder from §18
+
+> ⚠️ **Obsolete — Stripe was removed.** PayFast was chosen (v1.54.0); the module,
+> its `STRIPE_*` env vars and the `Upgrade`/`Passport`/boost templates were
+> deleted, the npm dependency removed (Dec 2026), and the dead tables/columns
+> dropped (see rows 35 and 41). None of the variables below exist in
+> `backend/.env.example` any more. Kept only as a record of what §18 once asked
+> for; billing is PayFast, one-off R149 verification only.
 
 | Item | Where |
 |---|---|

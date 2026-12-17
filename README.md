@@ -161,7 +161,7 @@ docker run -p 3000:3000 --env-file .env mastande-api
 
 ## 7. Git workflow, commits, releases
 
-Full policy in [`CONTRIBUTING.md`](./CONTRIBUTING.md) — branch naming, Conventional Commits (enforced by Husky/commitlint), rebase-before-PR, squash-merge to `develop`, `--no-ff` to `main`, semver tags.
+Full policy in [`CONTRIBUTING.md`](./CONTRIBUTING.md) — branch naming, Conventional Commits (enforced by Husky/commitlint), rebase-before-PR, squash-merge to `develop`, `--no-ff` to `master`, semver tags.
 
 ```bash
 git checkout develop
@@ -182,9 +182,9 @@ Tagging a release:
 git checkout -b release/v0.2.0 develop
 # bump version in frontend/package.json and backend/package.json
 git commit -m "chore(release): bump version to 0.2.0"
-git checkout main && git merge --no-ff release/v0.2.0
+git checkout master && git merge --no-ff release/v0.2.0
 git tag -a v0.2.0 -m "Mastande ZA v0.2.0 — notice board + filters"
-git push origin main --tags
+git push origin master --tags
 git checkout develop && git merge --no-ff release/v0.2.0 && git push origin develop
 ```
 

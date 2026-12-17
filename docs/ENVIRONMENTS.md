@@ -9,9 +9,9 @@ before anything reaches them.
 
 | | Development | Staging | Production |
 |---|---|---|---|
-| Branch | any feature branch | `develop` | `master` (and `main`) |
+| Branch | any feature branch | `develop` | `master` |
 | Frontend | `localhost:4200` | `rentboard-za1.vercel.app` | `umastande.co.za` |
-| Backend | `localhost:3000` | `api-rentboard-za1.vercel.app` | `api.umastande.co.za` |
+| Backend | `localhost:3000` | `mastande-api.onrender.com` (Render) | `api.umastande.co.za` (Render `rentboard-api`) |
 | Build | `ng build --configuration development` | `npm run build:staging` | `npm run build:prod` |
 | Env file | `environment.ts` | `environment.staging.ts` | `environment.prod.ts` |
 | `APP_ENV` | `development` | `staging` | `production` |
