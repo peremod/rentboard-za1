@@ -214,6 +214,12 @@ Two rules for the static list:
 
 `robots.txt` also disallows filter query permutations (`?province=`, `?maxRent=`, `?sort=`). These are near-duplicates of the board and burn crawl budget that belongs to room pages.
 
+The static list carries the localized variants of each translated page with a reciprocal hreflang cluster (en/af/zu). Every one of those URLs must prerender — `app.routes.ts` needs a `:lang/<page>` route per translated page, or the advertised `/af/<page>` answers 404. That is a live trap: `/af/about` and `/zu/about` were advertised without a `:lang/about` route and 404'd until it was added (the weekly production audit caught it, no in-repo check did).
+
+### IndexNow (Bing, Yandex, Seznam, Naver — not Google)
+
+When a room is published, `IndexNowService` (`seo` module) pings IndexNow so those engines fetch the new URL instead of waiting to re-crawl; the ownership proof is served at `/{key}.txt` by `server.ts`. **Google does not participate in IndexNow** — for Google the lever is a Search Console re-crawl (`SEO-SEARCH-CONSOLE-RUNBOOK.md`), not this. Dormant unless `INDEXNOW_KEY` is set on **both** the API and the frontend; see `DEPLOYMENT.md`. Never throws — a search-engine ping must not fail a publish.
+
 ---
 
 ## 6. Performance decisions that are also SEO decisions
