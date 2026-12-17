@@ -86,8 +86,8 @@ Review at the quarterly OKR session; never move a milestone without moving its t
 
 | Time (SAST) | Block | What |
 |---|---|---|
-| 08:00–08:15 | Health check | Sentry error groups (auth/payments/publish first). Render service memory and p95 <500ms. No red CI on `master`/`develop`. |
-| 08:20–08:40 | Trust & Safety | `safety@` inbox, flagged listings, PAIA/privacy inbox. |
+| 08:00–08:15 | Health check | `/health` on staging and production (db connected, expected version). Render logs for `mastande-api` / `rentboard-api`: errors (auth/payments/publish first), memory, p95 <500ms; keep-warm ran. Vercel deploy status. No red CI on `master`/`develop`. |
+| 08:20–08:40 | Trust & Safety | `safety@umastande.co.za` inbox, flagged listings, PAIA/privacy inbox. |
 | 16:30–16:45 | Growth pulse | Landlord signups vs rooms posted. Social mentions/DMs answered. |
 
 > A signup–listing gap is a funnel bug, not a marketing-spend problem. Fix the form before buying more traffic.
@@ -97,9 +97,9 @@ Review at the quarterly OKR session; never move a milestone without moving its t
 | Day | Block | What |
 |---|---|---|
 | Mon 09:00 | Funnel review | visit → room view → signup → application → shortlisted → moved in. Flag the biggest week-over-week drop and open one ticket for it. |
-| Tue 09:00 | Dependency & security | `npm outdated` + `npm audit` both apps. Supabase usage trend vs upgrade triggers. |
+| Tue 09:00 | Dependency & security | `npm outdated` + `npm audit` both apps. Neon storage/compute usage vs upgrade triggers. Open Dependabot PRs. |
 | Wed 10:00 | Marketing + SEO | 2–3 rooms cross-posted. Search Console: index errors, top queries, CTR. One content piece. |
-| Thu 15:00 | Release candidate | `develop` → staging, smoke test, then tag and merge to `main` per `CONTRIBUTING.md`. |
+| Thu 15:00 | Release candidate | `develop` → staging, smoke test, then tag and merge to `master` per `CONTRIBUTING.md`. |
 
 ```bash
 cd frontend && npm outdated; npm audit --production
@@ -111,20 +111,20 @@ cd ../backend && npm outdated; npm audit --production
 | When | Block | What |
 |---|---|---|
 | 1st, 09:00 | Lighthouse + technical SEO | Full run of `SEO-LIGHTHOUSE-CHECKLIST.md` against production. |
-| 15th, 11:00 | Repo & secrets hygiene | Prune merged branches, rotate due secrets, confirm env parity dev/staging/prod. |
-| 1st Friday, 14:00 | Finance | Stripe payouts vs `subscription.payment_received` / `boost.payment_received`. Cost vs R540 baseline. |
+| 15th, 11:00 | Repo & secrets hygiene | Prune merged branches; rotate due secrets (PayFast merchant key + passphrase, Resend, ImageKit, Neon passwords, JWT; WhatsApp token only once `WHATSAPP_ENABLED=true`); confirm env parity dev/staging/prod. |
+| 1st Friday, 14:00 | Finance | PayFast settlements vs R149 landlord verification payments recorded in the app (subscriptions and boosts are not built — see `PAYMENTS.md`). Cost vs R540 baseline. |
 | 25th, 10:00 | Compliance | Information Officer registration, PAIA manual accuracy, consent + retention jobs. |
 
 ```bash
 git fetch --prune
 git branch -r --merged origin/develop \
-  | grep -v 'main\|develop' | sed 's/origin\///' \
+  | grep -v 'master\|develop' | sed 's/origin\///' \
   | xargs -r -n1 git push origin --delete
 ```
 
 ### Quarterly — 5th of Jan / Apr / Jul / Oct, 10:00
 
-1. Restore a Supabase backup to a scratch project and verify it opens. A backup you have never restored is a rumour.
+1. Restore a Neon backup (point-in-time branch) to a scratch branch and verify it opens. A backup you have never restored is a rumour.
 2. Review OKRs against §1–2; score last quarter honestly.
 3. Set the next milestone from §4 and cut the minor version tag.
 4. Re-read the mission aloud. If a shipped feature does not serve it, schedule its removal.
@@ -134,7 +134,7 @@ git branch -r --merged origin/develop \
 ## 6. Incident escalation
 
 1. Hit `/health`; read the Render service logs.
-2. DB-related? Supabase status page + connection count.
+2. DB-related? Neon status page + connection count.
 3. Traffic spike? Move the Render service off the free tier to a paid instance (the free tier sleeps and does not scale).
 4. Post a one-line internal status. If customer-facing and >15 min, post on socials.
 5. Postmortem within 48h for any outage >10 min: root cause, fix, follow-up ticket.
@@ -143,13 +143,13 @@ git branch -r --merged origin/develop \
 
 ## 7. Release day checklist
 
-- [ ] `CONTRIBUTING.md` release flow followed (tag, merge to `main`).
-- [ ] CI green on `main` post-merge. **Read the run, do not glance at it.** CI
+- [ ] `CONTRIBUTING.md` release flow followed (tag, merge to `master`).
+- [ ] CI green on `master` post-merge. **Read the run, do not glance at it.** CI
       went red at v1.73.0 and six releases were tagged over it before anyone
       opened a log; a job stops at its first failing step, so a red run is also
       hiding every check after that step (see checklist rows 25–27).
 - [ ] Render + Vercel deploy logs both report healthy.
-- [ ] Production smoke: register → browse → apply → mark-as-let → relist → Stripe checkout.
+- [ ] Production smoke: register → browse → apply → mark-as-let → relist → PayFast sandbox verification payment (R149).
 - [ ] Internal-link + slug spot check on changed routes (no 404, no redirect chains).
 - [ ] `node scripts/a11y-drive.mjs` against the build being released, with the
       SSR server running (`BASE_URL=http://localhost:4000` when serving
