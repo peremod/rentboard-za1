@@ -8,11 +8,11 @@ Git/GitHub workflow for the Angular 21 + NestJS 11 monorepo. Applies to `fronten
 |---|---|---|
 | `feat/*` | New features | `develop` |
 | `fix/*` | Bug fixes | `develop` |
-| `hotfix/*` | Urgent production fixes | `main` + `develop` |
+| `hotfix/*` | Urgent production fixes | `master` + `develop` |
 | `chore/*` | Deps, config, tooling | `develop` |
 | `docs/*` | Documentation only | `develop` |
 | `ci/*` | Pipeline changes | `develop` |
-| `release/*` | Release candidate | `main` |
+| `release/*` | Release candidate | `master` |
 
 ```bash
 git checkout develop
@@ -67,17 +67,17 @@ git push origin feat/your-feature --force-with-lease
 | Branch | Target | Method |
 |---|---|---|
 | `feat/*`, `fix/*`, `chore/*` | `develop` | **Squash merge** (GitHub "Squash and merge") |
-| `release/*` | `main` | `git merge --no-ff` |
-| `hotfix/*` | `main` | `git merge --no-ff`, then cherry-pick to `develop` |
+| `release/*` | `master` | `git merge --no-ff` |
+| `hotfix/*` | `master` | `git merge --no-ff`, then cherry-pick to `develop` |
 
 ```bash
 # Hotfix flow
-git checkout -b hotfix/jwt-expiry main
+git checkout -b hotfix/jwt-expiry master
 # ...fix...
 git commit -m "fix(auth): reduce JWT expiry to 24h"
-git checkout main && git merge --no-ff hotfix/jwt-expiry
+git checkout master && git merge --no-ff hotfix/jwt-expiry
 git tag -a v1.0.1 -m "Hotfix: JWT expiry"
-git push origin main --tags
+git push origin master --tags
 git checkout develop && git cherry-pick <hotfix-commit-sha>
 git push origin develop
 ```
@@ -91,10 +91,10 @@ git checkout -b release/v1.1.0 develop
 # bump version in frontend/package.json and backend/package.json
 git commit -m "chore(release): bump version to 1.1.0"
 
-git checkout main
+git checkout master
 git merge --no-ff release/v1.1.0
 git tag -a v1.1.0 -m "Mastande ZA v1.1.0 — room detail + apply flow"
-git push origin main --tags
+git push origin master --tags
 
 git checkout develop
 git merge --no-ff release/v1.1.0
@@ -106,7 +106,7 @@ Tag naming: `vMAJOR.MINOR.PATCH` (e.g. `v1.2.0`). Draft GitHub Release notes fro
 
 ## 6. Branch protection (set once in GitHub → Settings → Branches)
 
-- `main`: require PR, require CI pass (`frontend`, `backend`, `commitlint` jobs), require 1 approval, no force-push.
+- `master`: require PR, require CI pass (`frontend`, `backend`, `commitlint` jobs), require 1 approval, no force-push.
 - `develop`: require CI pass, no force-push.
 
 ## 7. Pre-PR checklist
