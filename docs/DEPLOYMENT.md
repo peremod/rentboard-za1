@@ -483,14 +483,16 @@ API_URL=https://<your-render-url>
 
 Angular bakes environment values at build time, so `environment.staging.ts`
 
-**It currently assumes a custom domain you probably do not have yet** —
-`https://api-rentboard-za1.vercel.app/api`. Either point that subdomain at
-API call from staging fails and the site looks completely broken rather than
-partly broken, which at least makes it easy to spot.
+**Staging's API is the Render backend directly.** `environment.staging.ts` sets
+`apiUrl` to `https://mastande-api.onrender.com` (the Render `mastande-api`
+service) — no custom API subdomain is needed for staging; production uses
+`https://api.umastande.co.za`. If `apiUrl` is wrong, every API call from staging
+fails and the site looks completely broken rather than partly broken, which at
+least makes it easy to spot.
 
 ```ts
 // frontend/src/environments/environment.staging.ts
-apiUrl: 'https://<your-render-url>/api',
+apiUrl: 'https://mastande-api.onrender.com',
 imagekitUrl: 'https://ik.imagekit.io/l4on8rrpx',
 ```
 
