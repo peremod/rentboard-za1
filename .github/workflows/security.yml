@@ -50,7 +50,7 @@ jobs:
     name: Dependency vulnerabilities
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v7
         with:
@@ -109,7 +109,7 @@ jobs:
   #     if: github.event_name == 'pull_request'
   #     runs-on: ubuntu-latest
   #     steps:
-  #       - uses: actions/checkout@v5
+  #       - uses: actions/checkout@v7
   #       - uses: actions/dependency-review-action@v4
   #         with:
   #           fail-on-severity: high
@@ -119,7 +119,7 @@ jobs:
     name: Secrets
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           # Gitleaks needs history to scan history; the default shallow clone
           # would silently scan one commit and pass.
@@ -166,7 +166,7 @@ jobs:
       github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Build the image as Render builds it
         run: docker build -f backend/Dockerfile -t mastande-api:scan ./backend
