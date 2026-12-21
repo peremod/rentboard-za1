@@ -67,7 +67,7 @@ jobs:
     # six hours because one network call did not return.
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Verify the deployment
         env:

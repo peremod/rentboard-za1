@@ -19,7 +19,7 @@ jobs:
     name: Frontend — Typecheck, Test, Build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
@@ -330,7 +330,7 @@ jobs:
           --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
         ports: ['5432:5432']
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
@@ -705,7 +705,7 @@ jobs:
       DIRECT_URL: postgresql://postgres:test@localhost:5432/mastande_test
       E2E_BASE_URL: http://localhost:4200
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
@@ -1017,7 +1017,7 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v7
         with: { node-version: '22' }
@@ -1054,7 +1054,7 @@ jobs:
           --health-timeout 5s --health-retries 5
         ports: ['5432:5432']
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Build the production image
         run: docker build -f backend/Dockerfile -t mastande-api:ci backend
