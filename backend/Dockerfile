@@ -1,5 +1,10 @@
 # Multi-stage build — small final image, non-root user, health check.
 FROM node:22-alpine AS builder
+# Patch the base image's OS packages. Trivy blocks on fixed CRITICAL/HIGH in the
+# alpine layer, and the published `node:22-alpine` tag lags the alpine security
+# release — e.g. busybox CVE-2026-124747 (HIGH), fixed in 1.38.0-r12 while the
+# tag still shipped r9. `apk upgrade` is self-healing for the next one too.
+RUN apk upgrade --no-cache
 WORKDIR /app
 COPY package*.json ./
 COPY prisma ./prisma/
@@ -15,6 +20,9 @@ RUN npm run build
 RUN test -f dist/main.js || (echo "Build output missing: expected dist/main.js" && ls -R dist | head -30 && exit 1)
 
 FROM node:22-alpine AS production
+# Patch the OS packages in the SHIPPED image too — this is the layer Trivy
+# scans. See the builder stage for the busybox CVE that made this necessary.
+RUN apk upgrade --no-cache
 RUN addgroup -g 1001 -S nodejs && adduser -S nestjs -u 1001
 WORKDIR /app
 COPY package*.json ./
